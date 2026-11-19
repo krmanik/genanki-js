@@ -27,22 +27,24 @@ function ankiHash(fields) {
   h.update(str)
   const hex = h.digest()
 
-  let hash_int = 0n
-  for (let i = 0; i < 8; i++) {
-    hash_int *= 256n
-    hash_int += BigInt(hex[i])
-  }
-
-  // convert to the weird base91 format that Anki uses
+  // The first 8 bytes of the digest form a big-endian unsigned 64-bit integer,
+  // which is converted to the weird base91 format that Anki uses.
+  // Long division over the byte array is used instead of BigInt, because
+  // BigInt (and the `0n` literal syntax) is not supported on older Safari / iOS.
+  const digits = hex.slice(0, 8)
   let rv_reversed = []
-  while (hash_int > 0) {
-    rv_reversed.push(BASE91_TABLE[hash_int % 91n])
-    hash_int = (hash_int / 91n)
+  while (digits.some(d => d !== 0)) {
+    let remainder = 0
+    for (let i = 0; i < digits.length; i++) {
+      const acc = remainder * 256 + digits[i]
+      digits[i] = Math.floor(acc / 91)
+      remainder = acc % 91
+    }
+    rv_reversed.push(BASE91_TABLE[remainder])
   }
 
   return rv_reversed.reverse().join('')
 }
-
 const MODEL_STD = 0
 const MODEL_CLOZE = 1
 
