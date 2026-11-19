@@ -58,7 +58,7 @@ Download the [genanki](https://github.com/krmanik/genanki-js/releases) zip file 
 
 Alternatively, `genanki.js` can also be loaded from CDN.
 ```html
-<script src="https://cdn.jsdelivr.net/gh/krmanik/genanki-js/dist/genanki.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/genanki-js@2.1.0/dist/genanki.js"></script>
 ```
 
 ### Set up a new project from scratch
