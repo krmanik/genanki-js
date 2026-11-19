@@ -10,5 +10,6 @@
     - [Ten notes in loop](examples.md#ten-notes-in-loop)
     - [Two Chinese notes](examples.md#two-chinese-notes)
     - [Add image file](examples.md#add-image-file)
-    - [Add tags to notes](examples?id=add-tags-to-notes)
+    - [Add tags to notes](examples.md#add-tags-to-notes)
+    - [Cloze deletion](examples.md#cloze-deletion)
 - [License](License.md)

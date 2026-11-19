@@ -35,6 +35,9 @@ class Model {
 
 class ClozeModel extends Model {
     constructor(props) {
+        // `tmpl` is only used to build the single cloze template,
+        // it must not end up in the note type json
+        const { tmpl, ...rest } = props
         super({
             type: MODEL_CLOZE,
             css: `
@@ -51,8 +54,8 @@ class ClozeModel extends Model {
            color: blue;
          }
        `,
-            tmpls: [{ name: "Cloze", ...props.tmpl }],
-            ...props
+            tmpls: [{ name: "Cloze", ...tmpl }],
+            ...rest
         })
     }
 }

@@ -100,6 +100,29 @@ p.addDeck(d)
 p.writeToFile('deck.apkg')
 ```
 
+### Cloze
+```js
+var m = new ClozeModel({
+  name: "Cloze",
+  id: "1550428389000",
+  flds: [
+    { name: "Text" },
+    { name: "Back Extra" }
+  ],
+  tmpl: {
+    qfmt: "{{cloze:Text}}",
+    afmt: "{{cloze:Text}}<br>{{Back Extra}}",
+  },
+})
+
+var d = new Deck(1550428389001, "Cloze Deck")
+d.addNote(m.note(['{{c1::Paris}} is the capital of {{c2::France}}', 'Europe']))
+
+var p = new Package()
+p.addDeck(d)
+p.writeToFile('cloze-deck.apkg')
+```
+
 # License
 ### [genanki-js](https://github.com/krmanik/genanki-js)
 [GNU Affero General Public License v3](https://opensource.org/licenses/AGPL-3.0)

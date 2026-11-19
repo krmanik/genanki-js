@@ -75,6 +75,29 @@ the following fields.
   See the [Anki template documentation][anki-cloze-template-docs] for more on
   cloze template formatting. Cloze models can only have one template.
 
+Cloze deletions are written in a field as `{{c1::text}}` or `{{c1::text::hint}}`.
+One card is generated for every cloze number used in the note (`c1`, `c2`, ...).
+`{{c1,2::text}}` hides the same text on card 1 and card 2.
+
+```js
+var m = new ClozeModel({
+  name: "Cloze",
+  id: "1550428389000",
+  flds: [
+    { name: "Text" },
+    { name: "Back Extra" }
+  ],
+  tmpl: {
+    qfmt: "{{cloze:Text}}",
+    afmt: "{{cloze:Text}}<br>\n{{Back Extra}}",
+  },
+})
+
+var note = m.note(['{{c1::Paris}} is the capital of {{c2::France}}', ''])
+```
+
+See the [cloze example](examples.md#cloze-deletion).
+
 #### `model.note(fieldValues, [tags], [guid])`
 
 Create a note using this model.
@@ -152,6 +175,6 @@ Serializes the package to a file.
   `".apkg"`.
 
 
-[anki-template-docs]: https://apps.ankiweb.net/docs/manual.html#cards-and-templates
-[anki-cloze-docs]: https://apps.ankiweb.net/docs/manual.html#cloze-deletion
-[anki-cloze-template-docs]: https://apps.ankiweb.net/docs/manual.html#cloze-templates
+[anki-template-docs]: https://docs.ankiweb.net/templates/intro.html
+[anki-cloze-docs]: https://docs.ankiweb.net/editing.html#cloze-deletion
+[anki-cloze-template-docs]: https://docs.ankiweb.net/templates/fields.html#cloze-templates

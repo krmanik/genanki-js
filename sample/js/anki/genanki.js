@@ -82,6 +82,9 @@ class Model {
 
 class ClozeModel extends Model {
     constructor(props) {
+        // `tmpl` is only used to build the single cloze template,
+        // it must not end up in the note type json
+        const { tmpl, ...rest } = props
         super({
             type: MODEL_CLOZE,
             css: `
@@ -98,8 +101,8 @@ class ClozeModel extends Model {
            color: blue;
          }
        `,
-            tmpls: [{ name: "Cloze", ...props.tmpl }],
-            ...props
+            tmpls: [{ name: "Cloze", ...tmpl }],
+            ...rest
         })
     }
 }
@@ -297,11 +300,14 @@ class Note {
             for (const fname of matches) {
                 if (!(fname in map)) continue
                 const ord = map[fname][0]
-                const re = /{{c(\d+)::.+?}}/gs
+                // matches {{c1::text}} and {{c1,2::text}} (one deletion shown on several cards)
+                const re = /{{c(\d+(?:,\d+)*)::[\s\S]+?}}/g
                 while (m = re.exec(this.fields[ord])) {
-                    const i = parseInt(m[1])
-                    if (i > 0)
-                        ords.add(i - 1)
+                    for (const n of m[1].split(',')) {
+                        const i = parseInt(n)
+                        if (i > 0)
+                            ords.add(i - 1)
+                    }
                 }
             }
             if (ords.size === 0) {

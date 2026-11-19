@@ -228,3 +228,38 @@ p.addDeck(d)
 p.writeToFile('deck.apkg')
 
 ```
+
+## Cloze
+### Cloze deletion
+
+Use `ClozeModel` to create [cloze deletion](https://docs.ankiweb.net/editing.html#cloze-deletion) cards.
+The template must use the `cloze:` filter on the field that contains the cloze deletions.
+
+```js
+var m = new ClozeModel({
+  name: "Cloze",
+  id: "1550428389000",
+  flds: [
+    { name: "Text" },
+    { name: "Back Extra" }
+  ],
+  tmpl: {
+    qfmt: "{{cloze:Text}}",
+    afmt: "{{cloze:Text}}<br>\n{{Back Extra}}",
+  },
+})
+
+var d = new Deck(1550428389001, "Cloze Deck")
+
+// one card is generated for every cloze number (c1, c2, ...)
+// this note generates 2 cards
+d.addNote(m.note(['{{c1::Paris}} is the capital of {{c2::France::country}}', 'Europe']))
+
+// this note generates 1 card, both deletions are hidden on the same card
+d.addNote(m.note(['{{c1::H2O}} is the formula of {{c1::water}}', '']))
+
+var p = new Package()
+p.addDeck(d)
+
+p.writeToFile('cloze-deck.apkg')
+```
