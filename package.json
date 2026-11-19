@@ -2,12 +2,29 @@
   "name": "genanki-js",
   "version": "1.0.5",
   "description": "A JavaScript implementation for generating Anki decks in browser client side",
-  "main": "dist/genanki.js",
+  "main": "dist/genanki.cjs",
+  "module": "dist/genanki.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/genanki.mjs",
+      "require": "./dist/genanki.cjs"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "unpkg": "dist/genanki.js",
+  "jsdelivr": "dist/genanki.js",
+  "files": [
+    "dist",
+    "genanki",
+    "License.md"
+  ],
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.mjs test/*.test.cjs"
   },
   "repository": {
     "type": "git",
@@ -15,12 +32,18 @@
   },
   "keywords": [
     "genanki",
-    "anki"
+    "anki",
+    "apkg",
+    "flashcards"
   ],
   "author": "Mani",
   "license": "AGPL-3.0-or-later",
   "bugs": {
     "url": "https://github.com/krmanik/genanki-js/issues"
   },
-  "homepage": "https://github.com/krmanik/genanki-js#readme"
+  "homepage": "https://github.com/krmanik/genanki-js#readme",
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "sql.js": "^1.15.0"
+  }
 }

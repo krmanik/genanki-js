@@ -13,7 +13,6 @@
  * @copyright Copyright (c) 2021 Mani
  * @license AGPL-3.0 License
  */
-
 const BASE91_TABLE = [
   'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's',
   't', 'u', 'v', 'w', 'x', 'y', 'z', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L',
@@ -106,7 +105,6 @@ class ClozeModel extends Model {
         })
     }
 }
-
 const defaultModel = {
     sortf: 0, // sort field
     did: 1, // deck id
@@ -242,7 +240,6 @@ const defaultDeck = {
     extendNew: 10,
     extendRev: 50,
 }
-
 class Deck {
     constructor(id, name, desc="") {
         this.id = id
@@ -255,7 +252,6 @@ class Deck {
         this.notes.push(note)
     }
 }
-
 class Note {
     constructor(model, fields, tags = null, guid = null) {
         this.model = model
@@ -318,7 +314,6 @@ class Note {
         }
     }
 }
-
 // Dependencies used to create the package.
 // When genanki.js is loaded with a <script> tag, the global `SQL` (or `initSqlJs`),
 // `JSZip` and `saveAs` (FileSaver.js, optional) are used.
@@ -558,6 +553,8 @@ class Package {
         insert_cards.free()
     }
 }
+var sha256 = (function () {
+  var module = { exports: {} }, define, process;
 /**
  * [js-sha256]{@link https://github.com/emn178/js-sha256}
  *
@@ -1076,7 +1073,8 @@ class Package {
     }
   }
 })();
-
+  return module.exports;
+})();
 /*
 * [genanki]{@link https://github.com/kerrickstaley/genanki}
 * @copyright Copyright (c) Kerrick Staley 2021
@@ -1160,7 +1158,6 @@ CREATE INDEX ix_revlog_cid on revlog (cid);
 CREATE INDEX ix_notes_csum on notes (csum);
 COMMIT;
 `;
-
 var APKG_COL = `
 INSERT INTO col VALUES(
     null,
@@ -1268,3 +1265,6 @@ INSERT INTO col VALUES(
     '{}'
 );
 `;
+
+// namespace for the <script> build, e.g. new genanki.Model({...})
+var genanki = { Model, ClozeModel, Deck, Note, Package, setSqlJs, ankiHash, sha256, MODEL_STD, MODEL_CLOZE }

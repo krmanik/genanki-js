@@ -10,25 +10,24 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [12.x]
-    
+    permissions:
+      contents: write
+
     steps:
-    - uses: actions/checkout@v2
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v1
+    - uses: actions/checkout@v4
+    - name: Use Node.js 20.x
+      uses: actions/setup-node@v4
       with:
-        node-version: ${{ matrix.node-version }}
+        node-version: 20.x
 
     - name: Build
       run: |
         sudo apt install zip wget -q -y     
 
         # bundle all files in genanki folder to dist, demo and sample folder
-        sudo npm install gulp gulp-concat
-        npm link gulp
-        gulp bundleJs
+        npm ci
+        npm run build
+        npm test
 
 
         # add latest jszip to sample folder
@@ -63,9 +62,8 @@ jobs:
          -O docs/demo/js/sql/sql.js
 
 
-        # remove node_modules and package.json generated when using gulp
+        # remove node_modules installed for the build
         rm -rf node_modules
-        rm -rf package-lock.json
 
         # commit changes
         git config --global user.name github-actions
