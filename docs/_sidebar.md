@@ -4,6 +4,7 @@
     - [Model](documentation.md#Model)
     - [Deck](documentation.md#Deck)
     - [Package](documentation.md#Package)
+    - [setSqlJs](documentation.md#setsqljssql)
 - [Examples](examples.md)
     - [Basic and reversed card](examples.md#basic-and-reversed-card)
     - [Two notes](examples.md#two-notes)

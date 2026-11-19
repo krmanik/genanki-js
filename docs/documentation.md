@@ -30,7 +30,7 @@ generate one card per template, while cloze models generate one card per cloze
 deletion. See the [Anki cloze documentation][anki-cloze-docs] for more on cloze
 deletion.
 
-#### `new anki.Model(props)`
+#### `new Model(props)`
 
 Create a new standard model with the given properties. `props` is an object
 with the following fields.
@@ -56,7 +56,7 @@ with the following fields.
   non-empty. If the requirement isn't met for a given (template, note) pair, no
   card will be generated.
 
-#### `new anki.ClozeModel(props)`
+#### `new ClozeModel(props)`
 
 Create a new cloze model with the given properties. `props` is an object with
 the following fields.
@@ -117,7 +117,7 @@ Create a note using this model.
 
 In mkanki, decks are collections of notes (not cards, as in Anki proper).
 
-#### `new anki.Deck(id, name)`
+#### `new Deck(id, name)`
 
 Create a new deck.
 
@@ -142,13 +142,13 @@ that.
 A package collects together decks, notes, and any media objects (images, audio,
 video, etc.) to be exported into a `.apkg` file.
 
-#### `new anki.Package()`
+#### `new Package()`
 
 Create a new empty package.
 
 #### `package.addDeck(deck)`
 
-Add a deck to this package.
+Add a deck to this package. Adding the same deck again has no effect.
 
 - `deck` [Deck](#deck) - the deck to add.
 
@@ -156,23 +156,63 @@ Add a deck to this package.
 
 Add a media file to this package.
 
-- `data` string | Buffer - the contents of the media file.
-- `name` string - the name of the file in the package.
+- `data` Blob | File | Uint8Array | ArrayBuffer | string | Buffer | Promise - the contents of the media file.
+- `name` string - the name of the file in the package. Use the same name in the
+  note fields, e.g. `<img src="name.png">`.
 
 #### `package.addMediaFile(filename, [name])`
 
-Add a media file from the filesystem to this package.
+Kept for compatibility with mkanki. Browsers can not read files from a path,
+so use `addMedia` with the file contents (for example a `File` from an
+`<input type="file">` or a `Blob` from `fetch`) instead.
 
-- `filename` string - path to the file.
-- `name` string _(optional)_ - the name of the file in the package. Defaults to
-  `filename`.
+#### `package.setSqlJs(SQL)`
+
+Use an initialized sql.js instance (the value `initSqlJs()` resolves to) for
+this package. Returns the package. See also [`setSqlJs(SQL)`](#setsqljssql).
+
+#### `package.generate([type])`
+
+Create the `.apkg` file content. Returns a Promise.
+
+- `type` string _(optional)_ - any [JSZip output type](https://stuk.github.io/jszip/documentation/api_jszip/generate_async.html):
+  `"blob"` (default), `"uint8array"`, `"arraybuffer"`, `"base64"`, or
+  `"nodebuffer"` (Node.js only).
+
+```js
+// Node.js
+import { writeFile } from "node:fs/promises"
+await writeFile("deck.apkg", await p.generate("nodebuffer"))
+```
 
 #### `package.writeToFile(filename)`
 
-Serializes the package to a file.
+Download the package in the browser. Returns a Promise that resolves with the
+generated Blob, or rejects when the package can not be created.
+[FileSaver.js](https://github.com/eligrey/FileSaver.js) `saveAs()` is used
+when it is loaded.
 
-- `filename` string - path to the exported package. Conventionally ends in
+- `filename` string - name of the downloaded file. Conventionally ends in
   `".apkg"`.
+
+```js
+p.writeToFile('deck.apkg')
+  .then(() => console.log('exported'))
+  .catch(err => console.error(err))
+```
+
+### `setSqlJs(SQL)`
+
+Use an initialized sql.js instance for all packages.
+
+By default the npm builds load sql.js automatically, and the `<script>` build
+uses the global `SQL` variable, or calls the global `initSqlJs()`. Use
+`setSqlJs` when sql.js needs a configuration, for example the location of the
+`.wasm` file.
+
+```js
+initSqlJs({ locateFile: filename => `js/sql/${filename}` }).then(SQL => setSqlJs(SQL))
+```
 
 
 [anki-template-docs]: https://docs.ankiweb.net/templates/intro.html
