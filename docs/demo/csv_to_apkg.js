@@ -387,7 +387,11 @@ function exportDeck() {
         const p = new Package()
         p.addDeck(d)
 
-        p.writeToFile('Export-Deck.apkg')
+        p.writeToFile('Export-Deck.apkg').catch(function (err) {
+            console.error(err)
+            document.getElementById("exportMsg").textContent = err;
+            showSnackbar("Error exporting deck")
+        })
     } catch (err) {
         console.error(err)
         document.getElementById("exportMsg").textContent = err;
