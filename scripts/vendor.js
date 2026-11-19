@@ -17,6 +17,20 @@ const files = {
     "file-saver/dist/FileSaver.min.js.map": ["js/filesaver/FileSaver.min.js.map"],
 }
 
+// only used by the demo page
+const demoFiles = {
+    "codemirror/lib/codemirror.js": "js/codemirror/codemirror.js",
+    "codemirror/lib/codemirror.css": "js/codemirror/codemirror.css",
+    "codemirror/mode/javascript/javascript.js": "js/codemirror/javascript.js",
+    "eruda/eruda.js": "js/eruda.js",
+    "eruda/eruda.js.map": "js/eruda.js.map",
+}
+
+for (const [from, target] of Object.entries(demoFiles)) {
+    fs.copyFileSync(path.join(modules, from), path.join(root, "docs/demo", target))
+    console.log(`${from} -> docs/demo/${target}`)
+}
+
 for (const [from, targets] of Object.entries(files)) {
     for (const folder of ["sample", "docs/demo"]) {
         for (const target of targets) {
