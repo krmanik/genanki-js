@@ -24,7 +24,8 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test test/*.test.mjs test/*.test.cjs"
+    "test": "node --test test/*.test.mjs test/*.test.cjs",
+    "vendor": "node scripts/vendor.js"
   },
   "repository": {
     "type": "git",
@@ -45,5 +46,8 @@
   "dependencies": {
     "jszip": "^3.10.1",
     "sql.js": "^1.15.0"
+  },
+  "devDependencies": {
+    "file-saver": "^2.0.5"
   }
 }
