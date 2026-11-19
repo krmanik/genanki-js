@@ -17,34 +17,43 @@ function changePage(page) {
 }
 
 
-var isInit = false;
 var isShownDevTools = false;
+var erudaLoading = null;
+
+// load eruda once, the first time dev tools are opened
+function loadEruda() {
+    if (!erudaLoading) {
+        erudaLoading = new Promise(function (resolve, reject) {
+            var script = document.createElement('script');
+            script.src = "js/eruda.js";
+            script.onload = function () {
+                eruda.init();
+                resolve();
+            };
+            script.onerror = reject;
+            document.body.appendChild(script);
+        });
+    }
+    return erudaLoading;
+}
+
 function turnOnDevTools() {
+    loadEruda().then(function () {
+        isShownDevTools = !isShownDevTools;
+        var padding = isShownDevTools ? "50%" : "0%";
 
-    if (!isInit) {
-        isInit = true;
-        var script = document.createElement('script');
-        script.src = "js/eruda.js";
-        document.body.appendChild(script);
-        script.onload = function () {
-            eruda.init();
+        if (isShownDevTools) {
             eruda.show();
+        } else {
+            eruda.hide();
         }
-    }
 
-    if (isShownDevTools) {
-        isShownDevTools = false;
-        eruda.hide();
-
-        document.getElementById("run_example").style.paddingBottom = "0%";
-        document.getElementById("csv_to_apkg").style.paddingBottom = "0%";
-    } else {
-        isShownDevTools = true;    
-        eruda.show();
-        
-        document.getElementById("run_example").style.paddingBottom = "50%";
-        document.getElementById("csv_to_apkg").style.paddingBottom = "50%";
-    }
+        document.getElementById("run_example").style.paddingBottom = padding;
+        document.getElementById("csv_to_apkg").style.paddingBottom = padding;
+    }).catch(function (err) {
+        console.error(err);
+        showSnackbar("Failed to load dev tools");
+    });
 }
 
 // https://stackoverflow.com/questions/13243563/execute-javascript-from-textarea
