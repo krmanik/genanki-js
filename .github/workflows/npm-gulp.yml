@@ -4,7 +4,7 @@ on:
   workflow_dispatch:  
   
 env:
-  version: 'v1.0.5'
+  version: 'v2.1.0'
 
 jobs:
   build:

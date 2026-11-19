@@ -1,6 +1,6 @@
 {
   "name": "genanki-js",
-  "version": "1.0.5",
+  "version": "2.1.0",
   "description": "A JavaScript implementation for generating Anki decks in browser client side",
   "main": "dist/genanki.cjs",
   "module": "dist/genanki.mjs",
