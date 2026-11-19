@@ -1,19 +1,24 @@
-<meta charset="utf8" />
+<!DOCTYPE html>
 <html>
 
-<!-- sqlite -->
-<script src='js/sql/sql.js'></script>
+<head>
+  <meta charset="utf-8" />
+  <title>genanki-js sample</title>
 
-<!-- anki -->
-<script src="js/anki/genanki.js"></script>
+  <!-- sqlite -->
+  <script src='js/sql/sql.js'></script>
 
-<!-- zip .apkg -->
-<script src="js/jszip.min.js"></script>
+  <!-- anki -->
+  <script src="js/anki/genanki.js"></script>
 
-<!-- File saver -->
-<script src="js/filesaver/FileSaver.min.js"></script>
+  <!-- zip .apkg -->
+  <script src="js/jszip.min.js"></script>
 
-<script src='js/index.js'></script>
+  <!-- File saver -->
+  <script src="js/filesaver/FileSaver.min.js"></script>
+
+  <script src='js/index.js'></script>
+</head>
 
 <body>
 
@@ -27,13 +32,13 @@
   <div id="add-note">
     <div>Front
       <hr class="thin">
-      <textarea id="noteFront" type="text" placeholder="Front..." required
+      <textarea id="noteFront" placeholder="Front..." required
         style="margin: 0px;width: 400px;height: 100px;"></textarea>
     </div>
 
     <div>Back
       <hr class="thin">
-      <textarea id="noteBack" type="text" placeholder="Back..." required
+      <textarea id="noteBack" placeholder="Back..." required
         style="margin: 0px;width: 400px;height: 100px;"></textarea>
     </div>
   </div>
@@ -44,6 +49,8 @@
     <button onclick="addNote();">Add</button>
     <button onclick="exportDeck();">Export</button>
   </div>
+
+  <div id="status">0 notes added</div>
 </body>
 
 </html>

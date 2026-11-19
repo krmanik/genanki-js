@@ -37,7 +37,7 @@
 // We must specify this locateFile function if we are loading a wasm file from anywhere other than the current html page's folder.
 
 var SQL;
-initSqlJs().then(function (sql) {
+var sqlReady = initSqlJs().then(function (sql) {
     //Create the database
     SQL = sql;
 });
@@ -62,21 +62,44 @@ const m = new Model({
 })
 
 const d = new Deck(1347617346765, "New deck")
-const p = new Package()
+
+function updateStatus(msg) {
+    document.getElementById("status").textContent = msg || (d.notes.length + " notes added");
+}
 
 // add note to deck
 function addNote() {
     var front = document.getElementById("noteFront").value;
     var back = document.getElementById("noteBack").value;
 
+    // a note with an empty front does not generate any card
+    if (front.trim() === "") {
+        updateStatus("Front can not be empty");
+        return;
+    }
+
     d.addNote(m.note([front, back]))
 
     document.getElementById("noteBack").value = "";
     document.getElementById("noteFront").value = "";
+    updateStatus();
 }
 
 // add deck to package and export
 function exportDeck() {
-    p.addDeck(d)
-    p.writeToFile('deck.apkg')
+    if (d.notes.length === 0) {
+        updateStatus("Add at least one note before exporting");
+        return;
+    }
+
+    // wait for sql.js to finish loading, then create a new package on every
+    // export so the deck is not added (and its notes duplicated) more than once
+    sqlReady.then(function () {
+        const p = new Package()
+        p.addDeck(d)
+        p.writeToFile('deck.apkg')
+    }).catch(function (err) {
+        console.error(err);
+        updateStatus("Failed to export deck: " + err);
+    });
 }
