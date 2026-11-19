@@ -152,7 +152,9 @@ p.writeToFile('deck.apkg')
           1. Import csv or tsv file
         </div>
         <div>
-          2. Enter fields name, and select fields to be added to front back or both
+          2. Enter fields name, and select fields to be added to front back or both.
+          Field names and front/back selection are saved in the browser and restored for the next file,
+          use <i>Reset</i> to clear them.
         </div>
         <div>
           3. Export deck
@@ -212,6 +214,10 @@ p.writeToFile('deck.apkg')
           <div id="fields"></div>
 
           <div type="button" class="btn btn-success" onclick="exportDeck()">Export
+          </div>
+
+          <div type="button" class="btn btn-outline-secondary" onclick="resetSettings()"
+            title="Clear the saved field names and front/back selection">Reset
           </div>
 
           <div id="exportMsg"></div>

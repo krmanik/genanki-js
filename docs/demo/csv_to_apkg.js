@@ -2,9 +2,94 @@ var rows = null;
 var fieldsCount = null;
 var file = null;
 var delimiter = null;
+var autoDeckName = "";
+
+var SETTINGS_KEY = "genanki-js-csv-to-apkg-settings";
+
+/**
+ * Settings (separator, field names and front/back selection) are saved in
+ * localStorage, so they are restored when the next file is imported.
+ */
+function loadSettings() {
+    try {
+        var settings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+        if (settings && Array.isArray(settings.fields)) {
+            return settings;
+        }
+    } catch (e) {
+        console.warn("Failed to load saved settings", e);
+    }
+    return { separator: null, fields: [] };
+}
+
+function saveSettings() {
+    if (fieldsCount == null) {
+        return;
+    }
+
+    var settings = loadSettings();
+    settings.separator = document.getElementById("fieldSeparatedBy").value;
+
+    for (var i = 0; i < fieldsCount; i++) {
+        settings.fields[i] = {
+            name: document.getElementById("field" + i).value,
+            front: document.getElementById("checkFront" + i).checked,
+            back: document.getElementById("checkBack" + i).checked,
+        };
+    }
+
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (e) {
+        console.warn("Failed to save settings", e);
+    }
+}
+
+function restoreSettings() {
+    var settings = loadSettings();
+    for (var i = 0; i < fieldsCount; i++) {
+        var saved = settings.fields[i];
+        if (!saved) {
+            continue;
+        }
+        document.getElementById("field" + i).value = saved.name || "";
+        document.getElementById("checkFront" + i).checked = !!saved.front;
+        document.getElementById("checkBack" + i).checked = !!saved.back;
+    }
+}
+
+function resetSettings() {
+    try {
+        localStorage.removeItem(SETTINGS_KEY);
+    } catch (e) {
+        console.warn("Failed to reset settings", e);
+    }
+
+    for (var i = 0; i < (fieldsCount || 0); i++) {
+        document.getElementById("field" + i).value = "";
+        document.getElementById("checkFront" + i).checked = false;
+        document.getElementById("checkBack" + i).checked = false;
+    }
+
+    document.getElementById("fieldSeparatedBy").value = "tab";
+    showSnackbar("Saved settings cleared");
+}
+
+// file name without extension, e.g. "Chapter 1 words.tsv" -> "Chapter 1 words"
+function deckNameFromFile(name) {
+    return name.replace(/\.[^.]+$/, "").trim();
+}
 
 function inputFile() {
     file = document.getElementById("file").files[0];
+
+    // remember the separator that was used last time
+    var settings = loadSettings();
+    if (settings.separator) {
+        document.getElementById("fieldSeparatedBy").value = settings.separator;
+    } else if (file && /\.csv$/i.test(file.name)) {
+        document.getElementById("fieldSeparatedBy").value = "comma";
+    }
 }
 
 /**
@@ -163,6 +248,14 @@ function importFile() {
             }
 
             document.getElementById('fields').innerHTML = fields;
+            restoreSettings();
+
+            // fill the deck name from the file name, unless the user typed one
+            var deckNameInput = document.getElementById("deckName");
+            if (deckNameInput.value.trim() === "" || deckNameInput.value === autoDeckName) {
+                autoDeckName = deckNameFromFile(file.name);
+                deckNameInput.value = autoDeckName;
+            }
 
             document.getElementById("fields-card").style.display = "block";
             document.getElementById("fields-msg").innerHTML = "<h5>Enter fields name</h5>";
@@ -229,6 +322,8 @@ function exportDeck() {
         showSnackbar("select at least one field for front");
         return;
     }
+
+    saveSettings();
 
     var deckName = document.getElementById("deckName").value.trim();
     if (deckName == "") {
@@ -300,3 +395,11 @@ function exportDeck() {
     }
 
 }
+
+// save settings whenever a field name or front/back selection changes
+document.addEventListener("DOMContentLoaded", function () {
+    var fieldsDiv = document.getElementById("fields");
+    fieldsDiv.addEventListener("input", saveSettings);
+    fieldsDiv.addEventListener("change", saveSettings);
+    document.getElementById("fieldSeparatedBy").addEventListener("change", saveSettings);
+});
